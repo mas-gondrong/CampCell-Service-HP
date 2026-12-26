@@ -1,5 +1,5 @@
-const CACHE_NAME = "campcell-v12";
-const APP_FILES = ["./","./index.html","./style.css","./hero-background.css","./contact-image.css","./admin.css","./app.js","./admin.js","./firebase-config.js","./manifest.json","./icon.svg","./service.png","./banner.jpg","./admin.html"];
+const CACHE_NAME = "campcell-v8";
+const APP_FILES = ["./","./index.html","./booking.html","./gallery.html","./contact.html","./style.css","./hero-background.css","./pages.css","./admin.css","./app.js","./gallery.js","./admin.js","./firebase-config.js","./manifest.json","./icon.svg","./service.png","./banner.jpg","./admin.html"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch", event => {
