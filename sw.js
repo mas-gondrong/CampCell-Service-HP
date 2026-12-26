@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "campcell-v3";
+const CACHE_NAME = "campcell-v4";
 
 const APP_FILES = [
   "./",
