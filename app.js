@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getDatabase, ref, get, push, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { getDatabase, ref, get, push, update, set, onValue, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -113,6 +113,89 @@ trackingForm?.addEventListener("submit", async (event) => {
       </div>`;
   } catch (error) {
     trackingResult.innerHTML = `<p class="message error">${escapeHTML(error.message || "Tracking gagal.")}</p>`;
+  }
+});
+
+
+
+// Testimoni pelanggan: disimpan dan ditampilkan melalui Firebase Realtime Database.
+const testimonialToggle = $("testimonialToggle");
+const testimonialPanel = $("testimonialPanel");
+const testimonialForm = $("testimonialForm");
+const testimonialList = $("testimonialList");
+const testimonialFormMessage = $("testimonialFormMessage");
+
+testimonialToggle?.addEventListener("click", () => {
+  const isOpening = testimonialPanel.hidden;
+  testimonialPanel.hidden = !isOpening;
+  testimonialToggle.setAttribute("aria-expanded", String(isOpening));
+  $("testimonialToggleText").textContent = isOpening ? "Sembunyikan Testimoni" : "Lihat Testimoni";
+  $("testimonialToggleIcon").className = isOpening ? "bi bi-chevron-up" : "bi bi-chevron-down";
+});
+
+function renderTestimonials(items) {
+  if (!testimonialList) return;
+  if (!items.length) {
+    testimonialList.innerHTML = '<div class="testimonial-empty">Belum ada testimoni. Jadilah pelanggan pertama yang berbagi pengalaman!</div>';
+    return;
+  }
+  testimonialList.innerHTML = items.map(item => {
+    const rating = Math.max(1, Math.min(5, Number(item.rating) || 5));
+    const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+    const date = item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", {day:"numeric",month:"short",year:"numeric"}) : "";
+    return `<article class="testimonial-card">
+      <div class="testimonial-stars" aria-label="Penilaian ${rating} dari 5">${stars}</div>
+      <p class="testimonial-quote">“${escapeHTML(item.message)}”</p>
+      <div class="testimonial-author"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(date)}</small></div>
+    </article>`;
+  }).join("");
+}
+
+if (testimonialList) {
+  authReady.then(() => {
+    const recentTestimonials = query(ref(db, "testimonials"), orderByChild("createdAt"), limitToLast(20));
+    onValue(recentTestimonials, snapshot => {
+      const items = [];
+      snapshot.forEach(child => items.push(child.val()));
+      renderTestimonials(items.reverse());
+    }, error => {
+      console.error("Gagal memuat testimoni:", error);
+      testimonialList.innerHTML = '<div class="testimonial-empty">Testimoni belum dapat dimuat. Silakan coba lagi nanti.</div>';
+    });
+  }).catch(error => {
+    console.error("Autentikasi testimoni gagal:", error);
+    testimonialList.innerHTML = '<div class="testimonial-empty">Testimoni belum dapat dimuat saat ini.</div>';
+  });
+}
+
+testimonialForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = $("testimonialSubmit");
+  submit.disabled = true;
+  testimonialFormMessage.className = "message";
+  testimonialFormMessage.textContent = "Mengirim testimoni...";
+  try {
+    const credential = await authReady;
+    const formData = new FormData(testimonialForm);
+    const name = String(formData.get("name") || "").trim().slice(0, 50);
+    const rating = Number(formData.get("rating"));
+    const message = String(formData.get("message") || "").trim().slice(0, 500);
+    if (!name || !message || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new Error("Mohon isi nama, penilaian, dan testimoni dengan benar.");
+    }
+    const itemRef = push(ref(db, "testimonials"));
+    await set(itemRef, { name, rating, message, createdAt: Date.now(), ownerUid: credential.user.uid });
+    testimonialForm.reset();
+    $("testimonialRating").value = "5";
+    testimonialFormMessage.className = "message success";
+    testimonialFormMessage.textContent = "Terima kasih! Testimoni Anda berhasil dikirim.";
+    showToast("Testimoni berhasil dikirim.");
+  } catch (error) {
+    console.error(error);
+    testimonialFormMessage.className = "message error";
+    testimonialFormMessage.textContent = error.message || "Testimoni gagal dikirim. Silakan coba kembali.";
+  } finally {
+    submit.disabled = false;
   }
 });
 

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./hero-background.css">
   <link rel="stylesheet" href="./pages.css">
+  <link rel="stylesheet" href="./home-enhancements.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -59,9 +60,79 @@
     <article class="service-card"><div class="service-icon"><i class="bi bi-gear"></i></div><h3>Software</h3><p>Penanganan masalah sistem dan perangkat lunak.</p></article>
   </div>
 </div></section>
+
+<section class="testimonials-section section" id="testimonials">
+  <div class="container">
+    <div class="testimonials-heading">
+      <div>
+        <span class="eyebrow">CUSTOMER REVIEWS</span>
+        <h2>Testimoni Pelanggan</h2>
+        <p>Cerita pengalaman pelanggan setelah menggunakan layanan CampCell.</p>
+      </div>
+      <button type="button" class="btn btn-outline testimonial-toggle" id="testimonialToggle"
+              aria-expanded="false" aria-controls="testimonialPanel">
+        <span id="testimonialToggleText">Lihat Testimoni</span>
+        <i class="bi bi-chevron-down" id="testimonialToggleIcon" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="testimonial-panel" id="testimonialPanel" hidden>
+      <form id="testimonialForm" class="testimonial-form">
+        <div class="testimonial-form-heading">
+          <h3>Bagikan Pengalaman Anda</h3>
+          <p>Testimoni Anda membantu pelanggan lain mengenal layanan CampCell.</p>
+        </div>
+        <div class="testimonial-fields">
+          <label>Nama
+            <input type="text" name="name" id="testimonialName" maxlength="50" required placeholder="Nama Anda">
+          </label>
+          <label>Penilaian
+            <select name="rating" id="testimonialRating" required>
+              <option value="5">★★★★★ — Sangat Puas</option>
+              <option value="4">★★★★☆ — Puas</option>
+              <option value="3">★★★☆☆ — Cukup</option>
+              <option value="2">★★☆☆☆ — Kurang Puas</option>
+              <option value="1">★☆☆☆☆ — Tidak Puas</option>
+            </select>
+          </label>
+        </div>
+        <label class="testimonial-message-label">Testimoni
+          <textarea name="message" id="testimonialMessage" rows="3" maxlength="500" required placeholder="Ceritakan pengalaman Anda menggunakan layanan CampCell..."></textarea>
+        </label>
+        <div class="testimonial-form-actions">
+          <small>Maksimal 500 karakter.</small>
+          <button type="submit" class="btn btn-primary" id="testimonialSubmit">Kirim Testimoni</button>
+        </div>
+        <div id="testimonialFormMessage" class="message" aria-live="polite"></div>
+      </form>
+      <div class="testimonial-list-heading">
+        <h3>Pengalaman Pelanggan</h3>
+        <span>Geser ke kanan atau kiri untuk melihat testimoni lainnya</span>
+      </div>
+      <div class="testimonial-scroller" id="testimonialList" aria-live="polite">
+        <div class="testimonial-loading">Memuat testimoni pelanggan...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-section section" id="contact">
+  <div class="container contact-card">
+    <div class="contact-copy">
+      <span class="eyebrow">CONTACT US</span>
+      <h2>Hubungi CampCell Service HP</h2>
+      <p><strong>Sang Mechanic Smart Phone</strong><br><span>Konsultasi Gratis</span></p>
+    </div>
+    <a href="https://wa.me/6285736448921?text=Halo%20CampCell%20Service%20HP%2C%20saya%20ingin%20konsultasi%20gratis."
+       class="service-image-link" target="_blank" rel="noopener noreferrer"
+       aria-label="Hubungi CampCell Service HP melalui WhatsApp">
+      <img src="./service.png" alt="CampCell Service HP - Sang Mechanic Smart Phone">
+    </a>
+  </div>
+</section>
+
 </main>
 <footer class="footer"><div class="container footer-content">
-  <a href="./index.html" class="brand footer-brand"><span>CampCell <small>Service HP</small></span></a>
+  <a href="./index.html" class="brand footer-brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
   <p>© <span id="year"></span> CampCell Service HP. All Rights Reserved.</p>
   <a href="./admin.html">Admin</a>
 </div></footer>
