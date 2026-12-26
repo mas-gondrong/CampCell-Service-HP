@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b35"><title>Admin | CampCell Service HP</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+<header class="header"><div class="container navbar">
+<a class="brand" href="./"><span class="brand-icon">📱</span><span>CampCell <small>Admin Service</small></span></a>
+<a class="btn btn-outline" href="./">Kembali ke Website</a>
+</div></header>
+<main class="section"><div class="container admin-container">
+<div class="section-heading"><span class="eyebrow">ADMIN PANEL</span><h2>Kelola Booking Service</h2><p>Masuk menggunakan akun admin Firebase.</p></div>
+<section id="loginPanel" class="booking-card admin-login">
+<h3>Login Admin</h3>
+<form id="loginForm">
+<label for="email">Email admin</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button class="btn btn-primary btn-full" type="submit">Masuk</button>
+<p id="loginMessage" class="message" aria-live="polite"></p>
+</form>
+</section>
+<section id="dashboard" hidden>
+<div class="admin-toolbar"><h3>Daftar Booking</h3><button id="refreshBtn" class="btn btn-outline">Muat ulang</button><button id="logoutBtn" class="btn btn-primary">Keluar</button></div>
+<p id="adminMessage" class="message" aria-live="polite"></p>
+<div id="bookingList" class="admin-bookings"></div>
+</section>
+</div></main>
+<script type="module" src="./admin.js"></script>
+</body></html>
