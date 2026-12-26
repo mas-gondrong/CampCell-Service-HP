@@ -49,3 +49,33 @@ nav#navMenu a.active { color: #d8a62e; }
   .page-benefits { flex-direction:column;gap:10px; }
   .gallery-grid { grid-template-columns:1fr; }
 }
+
+
+/* Defensive logo sizing across all dedicated pages. The logo belongs only in the header. */
+.header .brand-icon {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px;
+  min-height: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  flex: 0 0 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.header .brand-logo {
+  display: block;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px;
+  min-height: 28px;
+  max-width: 28px;
+  max-height: 28px;
+  flex: 0 0 28px;
+  object-fit: contain;
+}
+.footer-brand .brand-icon,
+.footer-brand .brand-logo { display: none !important; }

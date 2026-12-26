@@ -53,3 +53,31 @@
   align-items: center;
   justify-content: center;
 }
+
+
+/* FIX: constrain the SVG logo so its intrinsic dimensions cannot expand the page. */
+.header .brand-icon {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px;
+  min-height: 42px;
+  max-width: 42px;
+  max-height: 42px;
+  flex: 0 0 42px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.header .brand-logo {
+  display: block;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px;
+  min-height: 28px;
+  max-width: 28px;
+  max-height: 28px;
+  object-fit: contain;
+  flex: 0 0 28px;
+}
