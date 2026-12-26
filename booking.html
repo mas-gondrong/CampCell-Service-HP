@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="CampCell Service HP - Solusi terpercaya untuk perbaikan smartphone Anda.">
+  <title>Booking Service | CampCell Service HP</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./hero-background.css">
+  <link rel="stylesheet" href="./pages.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+<header class="header">
+  <div class="container navbar">
+    <a href="./index.html" class="brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <nav id="navMenu" aria-label="Navigasi utama">
+      <a href="./index.html">Beranda</a>
+      <a href="./booking.html" class="active">Booking Service</a>
+      <a href="./gallery.html">Galery</a>
+      <a href="./contact.html">Hubungi Kami</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-hero section">
+  <div class="container page-hero-inner">
+    <span class="eyebrow">BOOK YOUR REPAIR</span>
+    <h1>Booking Service<br><span>Dengan Mudah.</span></h1>
+    <p>Isi formulir pemesanan dan kami akan membantu menangani masalah perangkat Anda.</p>
+    <div class="page-benefits">
+      <div class="info-point"><i class="bi bi-check-circle-fill"></i> Proses pemesanan mudah</div>
+      <div class="info-point"><i class="bi bi-check-circle-fill"></i> Konfirmasi dari admin</div>
+      <div class="info-point"><i class="bi bi-check-circle-fill"></i> Pantau status perbaikan</div>
+    </div>
+  </div>
+</section>
+<section class="booking-section section" id="booking">
+  <div class="container booking-grid booking-page-grid">
+    <div class="booking-info">
+      <span class="eyebrow">BOOK YOUR REPAIR</span>
+      <h2>Formulir<br><span>Booking Service.</span></h2>
+      <p>Lengkapi informasi perangkat dan keluhan Anda. Admin CampCell akan melakukan konfirmasi.</p>
+      <div class="info-point"><i class="bi bi-shield-check"></i> Data booking dikirim secara aman</div>
+      <div class="info-point"><i class="bi bi-receipt"></i> Simpan kode booking setelah mengirim formulir</div>
+    </div>
+    <form id="bookingForm" class="booking-card">
+      <h3>Formulir Booking</h3><p>Lengkapi informasi berikut.</p>
+      <label for="customerName">Nama Lengkap</label><input id="customerName" name="name" required placeholder="Nama Anda">
+      <label for="phone">Nomor WhatsApp</label><input id="phone" name="phone" type="tel" required placeholder="08xxxxxxxxxx">
+      <label for="device">Merek dan Tipe HP</label><input id="device" name="device" required placeholder="Contoh: Samsung A15">
+      <label for="problem">Jenis Kerusakan</label><select id="problem" name="problem" required>
+        <option value="">Pilih kerusakan</option><option>LCD / Layar</option><option>Baterai</option><option>Charging</option><option>Speaker / Audio</option><option>Mesin / Hardware</option><option>Software</option><option>Lainnya</option>
+      </select>
+      <label for="description">Deskripsi Keluhan</label><textarea id="description" name="description" rows="3" placeholder="Jelaskan kerusakan handphone Anda"></textarea>
+      <button type="submit" class="btn btn-primary btn-full">Kirim Booking <i class="bi bi-arrow-right"></i></button>
+      <div id="bookingMessage" class="message" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+<section class="section tracking-section" id="tracking">
+  <div class="container tracking-container">
+    <div class="section-heading"><span class="eyebrow">SERVICE TRACKING</span><h2>Lacak Status Service</h2><p>Masukkan kode booking untuk melihat perkembangan perbaikan.</p></div>
+    <form id="trackingForm" class="tracking-form">
+      <input id="trackingCode" placeholder="Contoh: CC-ABC12345" required>
+      <button class="btn btn-primary" type="submit">Lacak <i class="bi bi-search"></i></button>
+    </form>
+    <div id="trackingResult" aria-live="polite"></div>
+  </div>
+</section>
+</main>
+<footer class="footer"><div class="container footer-content">
+  <a href="./index.html" class="brand footer-brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
+  <p>© <span id="year"></span> CampCell Service HP. All Rights Reserved.</p>
+  <a href="./admin.html">Admin</a>
+</div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

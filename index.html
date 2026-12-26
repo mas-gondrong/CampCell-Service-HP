@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b35">
   <meta name="description" content="CampCell Service HP - Solusi terpercaya untuk perbaikan smartphone Anda.">
-  <title>CampCell Service HP</title>
+  <title>CampCell Service HP | Beranda</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./hero-background.css">
-  <link rel="stylesheet" href="./contact-image.css">
+  <link rel="stylesheet" href="./pages.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -18,11 +18,13 @@
 <body>
 <header class="header">
   <div class="container navbar">
-    <a href="#" class="brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
-    <nav id="navMenu">
-      <a href="#home">Beranda</a><a href="#services">Layanan</a><a href="#booking">Booking</a><a href="#tracking">Tracking</a><a href="#contact">Kontak</a>
-      <a href="#booking" class="nav-button">Pesan Service <i class="bi bi-arrow-right"></i></a>
+    <a href="./index.html" class="brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <nav id="navMenu" aria-label="Navigasi utama">
+      <a href="./index.html" class="active">Beranda</a>
+      <a href="./booking.html">Booking Service</a>
+      <a href="./gallery.html">Galery</a>
+      <a href="./contact.html">Hubungi Kami</a>
     </nav>
   </div>
 </header>
@@ -33,7 +35,7 @@
       <span class="eyebrow"><i class="bi bi-patch-check-fill"></i> PROFESSIONAL PHONE REPAIR</span>
       <h1>Handphone Rusak?<br><span>Serahkan Pada Ahlinya.</span></h1>
       <p>CampCell Service HP hadir memberikan solusi perbaikan smartphone yang profesional, terpercaya, dan berkualitas.</p>
-      <div class="hero-actions"><a href="#booking" class="btn btn-primary">Booking Sekarang <i class="bi bi-arrow-right"></i></a><a href="#services" class="btn btn-outline">Lihat Layanan</a></div>
+      <div class="hero-actions"><a href="./booking.html" class="btn btn-primary">Booking Sekarang <i class="bi bi-arrow-right"></i></a><a href="#services" class="btn btn-outline">Lihat Layanan</a></div>
       <div class="hero-points"><span><i class="bi bi-check-circle-fill"></i> Teknisi Berpengalaman</span><span><i class="bi bi-check-circle-fill"></i> Pelayanan Profesional</span></div>
     </div>
     <div class="hero-visual">
@@ -57,41 +59,13 @@
     <article class="service-card"><div class="service-icon"><i class="bi bi-gear"></i></div><h3>Software</h3><p>Penanganan masalah sistem dan perangkat lunak.</p></article>
   </div>
 </div></section>
-<section class="booking-section section" id="booking"><div class="container booking-grid">
-  <div class="booking-info"><span class="eyebrow">BOOK YOUR REPAIR</span><h2>Booking Service<br><span>Dengan Mudah.</span></h2><p>Isi formulir pemesanan dan kami akan membantu menangani masalah perangkat Anda.</p>
-    <div class="info-point"><i class="bi bi-check-circle-fill"></i> Proses pemesanan mudah</div><div class="info-point"><i class="bi bi-check-circle-fill"></i> Konfirmasi dari admin</div><div class="info-point"><i class="bi bi-check-circle-fill"></i> Pantau status perbaikan</div>
-  </div>
-  <form id="bookingForm" class="booking-card"><h3>Formulir Booking</h3><p>Lengkapi informasi berikut.</p>
-    <label for="customerName">Nama Lengkap</label><input id="customerName" name="name" required placeholder="Nama Anda">
-    <label for="phone">Nomor WhatsApp</label><input id="phone" name="phone" type="tel" required placeholder="08xxxxxxxxxx">
-    <label for="device">Merek dan Tipe HP</label><input id="device" name="device" required placeholder="Contoh: Samsung A15">
-    <label for="problem">Jenis Kerusakan</label><select id="problem" name="problem" required>
-      <option value="">Pilih kerusakan</option><option>LCD / Layar</option><option>Baterai</option><option>Charging</option><option>Speaker / Audio</option><option>Mesin / Hardware</option><option>Software</option><option>Lainnya</option>
-    </select>
-    <label for="description">Deskripsi Keluhan</label><textarea id="description" name="description" rows="3" placeholder="Jelaskan kerusakan handphone Anda"></textarea>
-    <button type="submit" class="btn btn-primary btn-full">Kirim Booking <i class="bi bi-arrow-right"></i></button>
-    <div id="bookingMessage" class="message" aria-live="polite"></div>
-  </form>
-</div></section>
-<section class="section tracking-section" id="tracking"><div class="container tracking-container">
-  <div class="section-heading"><span class="eyebrow">SERVICE TRACKING</span><h2>Lacak Status Service</h2><p>Masukkan kode booking untuk melihat perkembangan perbaikan.</p></div>
-  <form id="trackingForm" class="tracking-form"><input id="trackingCode" placeholder="Contoh: CC-ABC12345" required><button class="btn btn-primary" type="submit">Lacak <i class="bi bi-search"></i></button></form>
-  <div id="trackingResult" aria-live="polite"></div>
-</div></section>
-<section class="contact-section section" id="contact"><div class="container contact-card">
-  <div><span class="eyebrow">CONTACT US</span><h2>Hubungi CampCell Service HP</h2><p><strong>Sang Mechanic Smart Phone</strong><br>Klik Foto untuk Konsultasi Gratis</p></div>
-  <a href="https://wa.me/6285736448921?text=Halo%20CampCell%20Service%20HP%2C%20saya%20ingin%20konsultasi%20kerusakan%20hp."
-     id="whatsappLink" class="service-image-link" target="_blank" rel="noopener noreferrer"
-     aria-label="Hubungi CampCell Service HP melalui WhatsApp">
-    <img src="./service.png" alt="CampCell Service HP - Sang Mechanic Smart Phone">
-  </a>
-</div></section>
 </main>
 <footer class="footer"><div class="container footer-content">
-  <a href="#" class="brand footer-brand"><span class="brand-icon"><i class="bi bi-phone"></i></span><span>CampCell <small>Service HP</small></span></a>
+  <a href="./index.html" class="brand footer-brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
   <p>© <span id="year"></span> CampCell Service HP. All Rights Reserved.</p>
   <a href="./admin.html">Admin</a>
 </div></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="./app.js"></script>
-</body></html>
+</body>
+</html>

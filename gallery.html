@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="CampCell Service HP - Solusi terpercaya untuk perbaikan smartphone Anda.">
+  <title>Galery | CampCell Service HP</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./hero-background.css">
+  <link rel="stylesheet" href="./pages.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body>
+<header class="header">
+  <div class="container navbar">
+    <a href="./index.html" class="brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+    <nav id="navMenu" aria-label="Navigasi utama">
+      <a href="./index.html">Beranda</a>
+      <a href="./booking.html">Booking Service</a>
+      <a href="./gallery.html" class="active">Galery</a>
+      <a href="./contact.html">Hubungi Kami</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="page-hero section">
+  <div class="container page-hero-inner">
+    <span class="eyebrow">OUR WORK GALLERY</span>
+    <h1>Galery Hasil<br><span>Pengerjaan Service.</span></h1>
+    <p>Dokumentasi hasil perbaikan handphone oleh CampCell Service HP.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="section-heading"><span class="eyebrow">CAMP CELL PORTFOLIO</span><h2>Galery Service HP</h2><p>Beberapa dokumentasi pengerjaan dan perbaikan perangkat.</p></div>
+    <div id="galleryGrid" class="gallery-grid" aria-live="polite"></div>
+    <div id="galleryEmpty" class="gallery-empty">
+      <i class="bi bi-images"></i>
+      <h3>Dokumentasi segera hadir</h3>
+      <p>Foto hasil pengerjaan service akan ditampilkan di halaman ini.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer"><div class="container footer-content">
+  <a href="./index.html" class="brand footer-brand"><span class="brand-icon"><img src="./icon.svg" alt="" class="brand-logo"></span><span>CampCell <small>Service HP</small></span></a>
+  <p>© <span id="year"></span> CampCell Service HP. All Rights Reserved.</p>
+  <a href="./admin.html">Admin</a>
+</div></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="./gallery.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
