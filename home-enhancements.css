@@ -69,3 +69,29 @@
   .testimonial-list-heading { flex-direction:column; gap:4px; }
 }
 @media(max-width:420px) { .testimonial-form-actions { align-items:flex-start; flex-direction:column; } }
+
+/* Color refinement: high-contrast gold toggle and bright yellow rating stars. */
+.testimonials-section .testimonial-toggle,
+.testimonials-section .testimonial-toggle.btn,
+.testimonials-section button#testimonialToggle {
+  background: linear-gradient(135deg, #f2b705, #d99000) !important;
+  color: #171717 !important;
+  border: 1px solid #c98700 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px rgba(217, 144, 0, .25) !important;
+}
+.testimonials-section .testimonial-toggle:hover,
+.testimonials-section .testimonial-toggle:focus-visible,
+.testimonials-section button#testimonialToggle:hover {
+  background: linear-gradient(135deg, #ffd447, #e5a000) !important;
+  color: #111 !important;
+}
+.testimonials-section .testimonial-toggle i,
+.testimonials-section .testimonial-toggle span { color: inherit !important; }
+.testimonials-section .testimonial-stars {
+  color: #ffbf00 !important;
+  -webkit-text-fill-color: #ffbf00 !important;
+  text-shadow: 0 1px 1px rgba(125, 83, 0, .25);
+  font-weight: 900;
+}
+.testimonials-section #testimonialRating { color: #b87900 !important; font-weight: 800; }
