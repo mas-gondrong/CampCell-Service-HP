@@ -116,14 +116,6 @@ trackingForm?.addEventListener("submit", async (event) => {
   }
 });
 
-const wa = $("whatsappLink");
-wa?.addEventListener("click", (event) => {
-  event.preventDefault();
-  const number = "62XXXXXXXXXX"; // Ganti dengan nomor WhatsApp toko, format 62...
-  if (!/^62\d{8,15}$/.test(number)) return showToast("Nomor WhatsApp toko belum dikonfigurasi.");
-  const msg = encodeURIComponent("Halo CampCell Service HP, saya ingin bertanya mengenai layanan service.");
-  window.open(`https://wa.me/${number}?text=${msg}`, "_blank", "noopener,noreferrer");
-});
 if ($("year")) $("year").textContent = new Date().getFullYear();
 
 if ("serviceWorker" in navigator) {

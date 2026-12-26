@@ -1,0 +1,18 @@
+/* Image-based WhatsApp contact button */
+.contact-card { align-items: center; }
+.service-image-link {
+  display: block; flex: 0 0 auto; width: min(240px, 38vw); max-width: 240px;
+  line-height: 0; border-radius: 16px; overflow: hidden;
+  transition: transform .2s ease, filter .2s ease;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,.22));
+}
+.service-image-link:hover, .service-image-link:focus-visible {
+  transform: translateY(-3px) scale(1.02);
+  filter: drop-shadow(0 12px 22px rgba(0,0,0,.3));
+  outline: 3px solid rgba(255,255,255,.8); outline-offset: 4px;
+}
+.service-image-link img { display: block; width: 100%; height: auto; object-fit: contain; }
+@media (max-width: 700px) {
+  .contact-card { flex-direction: column; align-items: flex-start; gap: 22px; }
+  .service-image-link { width: min(210px, 65vw); max-width: 210px; align-self: center; }
+}
