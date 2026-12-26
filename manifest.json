@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "CampCell Service HP",
+  "short_name": "CampCell",
+  "description": "Layanan profesional perbaikan handphone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fb",
+  "theme_color": "#101b35",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
