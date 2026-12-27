@@ -129,7 +129,7 @@ testimonialToggle?.addEventListener("click", () => {
   const isOpening = testimonialPanel.hidden;
   testimonialPanel.hidden = !isOpening;
   testimonialToggle.setAttribute("aria-expanded", String(isOpening));
-  $("testimonialToggleText").textContent = isOpening ? "Sembunyikan Testimoni" : "Lihat Testimoni";
+  $("testimonialToggleText").textContent = isOpening ? "Sembunyikan Form Testimoni" : "Lihat Form Testimoni";
   $("testimonialToggleIcon").className = isOpening ? "bi bi-chevron-up" : "bi bi-chevron-down";
   if (isOpening) refreshTestimonials?.();
 });
@@ -148,6 +148,16 @@ function setRatingValue(value) {
 starRating?.querySelectorAll(".star-btn").forEach(btn => {
   btn.addEventListener("click", () => setRatingValue(Number(btn.dataset.value)));
 });
+
+// Tombol panah: geser daftar testimoni satu kartu ke kiri/kanan.
+function slideTestimonials(direction) {
+  if (!testimonialList) return;
+  const card = testimonialList.querySelector(".testimonial-card");
+  const step = card ? card.getBoundingClientRect().width + 14 : 320;
+  testimonialList.scrollBy({ left: direction * step, behavior: "smooth" });
+}
+$("testiPrev")?.addEventListener("click", () => slideTestimonials(-1));
+$("testiNext")?.addEventListener("click", () => slideTestimonials(1));
 
 // Avatar inisial dengan warna tetap untuk nama yang sama.
 const AVATAR_COLORS = ["#f2b705","#0ea5e9","#10b981","#f97316","#8b5cf6","#ec4899","#14b8a6","#ef4444"];
@@ -174,6 +184,10 @@ function renderTestimonials(items) {
     const reply = (item.reply && String(item.reply.message || "").trim()) ? item.reply : null;
     const replyDate = reply && reply.repliedAt ? new Date(reply.repliedAt).toLocaleDateString("id-ID", {day:"numeric",month:"short",year:"numeric"}) : "";
     return `<article class="testimonial-card">
+      <div class="testimonial-author">
+        <div class="testimonial-avatar" style="background-color:${avatarColor(item.name)}" aria-hidden="true">${escapeHTML(avatarInitial(item.name))}</div>
+        <div class="testimonial-author-info"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(date)}</small></div>
+      </div>
       <div class="testimonial-stars" aria-label="Penilaian ${rating} dari 5">${stars}</div>
       <p class="testimonial-quote">“${escapeHTML(item.message)}”</p>
       ${reply ? `
@@ -182,19 +196,16 @@ function renderTestimonials(items) {
         <p>${escapeHTML(reply.message)}</p>
         ${replyDate ? `<small>${escapeHTML(replyDate)}</small>` : ""}
       </div>` : ""}
-      <div class="testimonial-author">
-        <div class="testimonial-avatar" style="background-color:${avatarColor(item.name)}" aria-hidden="true">${escapeHTML(avatarInitial(item.name))}</div>
-        <div class="testimonial-author-info"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(date)}</small></div>
-      </div>
     </article>`;
   }).join("");
 }
 
 // Daftar testimoni dimuat dengan get() + penyegaran otomatis.
-// CATATAN PENTING: listener realtime (onValue) pada database ini terbukti
-// tidak stabil bila didaftarkan sejak awal sesi — server hanya mengirim satu
-// anak (yang tertua) dan tidak pernah memperbarui, sedangkan get() selalu
-// mengembalikan data lengkap. Karena itu onValue sengaja tidak dipakai.
+// CATATAN PENTING: pada database ini, PERMINTAAN PERTAMA pada koneksi yang
+// baru dibuka terbukti kadang menerima salinan usang (hanya 1 testimoni),
+// sedangkan permintaan berikutnya selalu lengkap. Karena itu: get pertama
+// dipakai sebagai pemanasan (dibuang), get kedua yang dirender, dan daftar
+// tetap disegarkan berkala. Listener realtime (onValue) tidak dipakai.
 let refreshTestimonials = null;
 
 if (testimonialList) {
@@ -215,7 +226,10 @@ if (testimonialList) {
       }
     };
     refreshTestimonials = loadTestimonials;
-    loadTestimonials();
+    // Pemanasan koneksi: permintaan pertama dibuang, baru muat untuk dirender.
+    get(ref(db, "testimonials")).catch(() => {}).then(() => loadTestimonials());
+    // Pengaman tambahan: segarkan ulang sebentar setelah halaman terbuka.
+    setTimeout(loadTestimonials, 3000);
     // Segarkan berkala dan saat tab kembali aktif.
     setInterval(loadTestimonials, 30000);
     document.addEventListener("visibilitychange", () => {

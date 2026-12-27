@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./hero-background.css">
   <link rel="stylesheet" href="./pages.css">
-  <link rel="stylesheet" href="./home-enhancements.css">
+  <link rel="stylesheet" href="./home-enhancements.css?v=22">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -71,7 +71,7 @@
       </div>
       <button type="button" class="btn btn-outline testimonial-toggle" id="testimonialToggle"
               aria-expanded="false" aria-controls="testimonialPanel">
-        <span id="testimonialToggleText">Lihat Testimoni</span>
+        <span id="testimonialToggleText">Lihat Form Testimoni</span>
         <i class="bi bi-chevron-down" id="testimonialToggleIcon" aria-hidden="true"></i>
       </button>
     </div>
@@ -112,14 +112,18 @@
         </div>
         <div id="testimonialFormMessage" class="message" aria-live="polite"></div>
       </form>
-      <div class="testimonial-list-heading">
-        <h3>Pengalaman Pelanggan</h3>
-        <span>Geser ke kanan atau kiri untuk melihat testimoni lainnya</span>
-      </div>
-      <div class="testimonial-scroller" id="testimonialList" aria-live="polite">
-        <div class="testimonial-loading">Memuat testimoni pelanggan...</div>
+    </div>
+    <div class="testimonial-list-heading">
+      <h3>Pengalaman Pelanggan</h3>
+      <div class="testimonial-nav">
+        <button type="button" class="testimonial-nav-btn" id="testiPrev" aria-label="Geser testimoni ke kiri"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="testimonial-nav-btn" id="testiNext" aria-label="Geser testimoni ke kanan"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
     </div>
+    <div class="testimonial-scroller" id="testimonialList" aria-live="polite">
+      <div class="testimonial-loading">Memuat testimoni pelanggan...</div>
+    </div>
+    <p class="testimonial-hint">Geser ke kanan atau kiri, atau gunakan tombol panah di atas, untuk melihat testimoni lainnya.</p>
   </div>
 </section>
 
@@ -145,6 +149,6 @@
   <a href="./admin.html">Admin</a>
 </div></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=22"></script>
 </body>
 </html>
