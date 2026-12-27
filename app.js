@@ -200,21 +200,31 @@ function renderTestimonials(items) {
   }).join("");
 }
 
-// Daftar testimoni dimuat dengan get() + penyegaran otomatis.
-// CATATAN PENTING: pada database ini, PERMINTAAN PERTAMA pada koneksi yang
-// baru dibuka terbukti kadang menerima salinan usang (hanya 1 testimoni),
-// sedangkan permintaan berikutnya selalu lengkap. Karena itu: get pertama
-// dipakai sebagai pemanasan (dibuang), get kedua yang dirender, dan daftar
-// tetap disegarkan berkala. Listener realtime (onValue) tidak dipakai.
+// Daftar testimoni dibaca lewat REST HTTPS langsung + penyegaran otomatis.
+// CATATAN PENTING: jalur baca SDK (websocket/long-poll) pada database ini
+// terbukti sering mengembalikan salinan usang (hanya 1 testimoni) di awal
+// sesi dan tidak pernah memperbarui, sementara baca REST (fetch HTTPS biasa
+// dengan token autentikasi, diuji langsung di situs) selalu mengembalikan
+// data lengkap. Penulisan (kirim testimoni) tetap memakai SDK karena selalu
+// berhasil, dan listener realtime (onValue) tidak dipakai sama sekali.
 let refreshTestimonials = null;
 
 if (testimonialList) {
   authReady.then(() => {
     const loadTestimonials = async () => {
       try {
-        const snap = await get(ref(db, "testimonials"));
+        const user = auth.currentUser;
+        if (!user) return;
+        const token = await user.getIdToken();
+        const url = `${firebaseConfig.databaseURL}/testimonials.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const raw = await res.json();
         const items = [];
-        snap.forEach(child => items.push({ id: child.key, ...child.val() }));
+        Object.keys(raw || {}).forEach(key => {
+          const val = raw[key];
+          if (val && val.message) items.push({ id: key, ...val });
+        });
         items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         renderTestimonials(items.slice(0, 20));
       } catch (error) {
@@ -226,10 +236,7 @@ if (testimonialList) {
       }
     };
     refreshTestimonials = loadTestimonials;
-    // Pemanasan koneksi: permintaan pertama dibuang, baru muat untuk dirender.
-    get(ref(db, "testimonials")).catch(() => {}).then(() => loadTestimonials());
-    // Pengaman tambahan: segarkan ulang sebentar setelah halaman terbuka.
-    setTimeout(loadTestimonials, 3000);
+    loadTestimonials();
     // Segarkan berkala dan saat tab kembali aktif.
     setInterval(loadTestimonials, 30000);
     document.addEventListener("visibilitychange", () => {
