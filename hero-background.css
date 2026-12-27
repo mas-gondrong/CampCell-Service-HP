@@ -1,12 +1,11 @@
-/* CampCell hero/banner refinement */
-.hero {
-  background-image:
-    linear-gradient(120deg, rgba(16, 27, 53, .48), rgba(28, 49, 88, .30)),
-    url("./banner.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
+/* CampCell hero/banner refinement (FIXED)
+   Perubahan: banner.jpg tidak lagi dipakai sebagai background .hero dengan
+   background-size: cover, karena foto berukuran potret (720x1170) sehingga
+   selalu ter-zoom dan tepi kiri/kanan/atas/bawahnya terpotong.
+   Sekarang banner ditampilkan sebagai <img class="banner-photo"> di kolom
+   kanan hero, selalu tampil UTUH (object-fit: contain, height: auto). */
+
+/* Hero kembali memakai gradient gelap dari style.css (tanpa foto background). */
 
 /* Text remains crisp and readable over the brighter photo. */
 .hero .eyebrow,
@@ -27,8 +26,14 @@
   text-shadow: 0 2px 6px rgba(0, 0, 0, .95);
 }
 
-/* Hide the decorative phone tile/logo; keep the Expert Repair floating card. */
+/* Kartu penampung banner menyesuaikan ukuran foto (tidak terpotong). */
 .hero .phone-card {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: block;
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -37,6 +42,24 @@
 .hero .phone-glow,
 .hero .phone-image {
   display: none !important;
+}
+
+/* Banner foto toko: selalu tampil utuh, proporsional, di semua ukuran layar. */
+.hero .banner-photo {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  object-fit: contain;
+  border-radius: 24px;
+  border: 3px solid rgba(255, 255, 255, .28);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .45);
+  margin: 0 auto;
+}
+@media (max-width: 600px) {
+  .hero .banner-photo {
+    width: 100%;
+    max-width: 320px;
+  }
 }
 
 /* Use the existing icon.svg in the header brand mark. */
@@ -53,7 +76,6 @@
   align-items: center;
   justify-content: center;
 }
-
 
 /* FIX: constrain the SVG logo so its intrinsic dimensions cannot expand the page. */
 .header .brand-icon {
