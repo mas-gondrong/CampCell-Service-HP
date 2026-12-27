@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { getDatabase, ref, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -12,6 +12,19 @@ const loginPanel = $("loginPanel"), dashboard = $("dashboard");
 const list = $("bookingList"), message = $("adminMessage");
 const testiList = $("testiList"), testiMessage = $("testiMessage");
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+
+// Pembacaan data lewat REST HTTPS langsung. Jalur baca SDK pada database ini
+// terbukti sering mengembalikan salinan usang (perbaikan yang sama dengan
+// app.js di beranda), sedangkan REST selalu mengembalikan data lengkap.
+// Penulisan (simpan status / balasan) tetap memakai SDK karena selalu berhasil.
+async function restRead(path) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Belum login");
+  const token = await user.getIdToken();
+  const res = await fetch(`${firebaseConfig.databaseURL}/${path}.json?auth=${encodeURIComponent(token)}&t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.json();
+}
 
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -40,14 +53,14 @@ async function loadBookings() {
   message.textContent = "Memuat data booking...";
   list.innerHTML = "";
   try {
-    const snap = await get(ref(db, "bookings"));
-    if (!snap.exists()) {
+    const raw = await restRead("bookings");
+    const rows = [];
+    Object.keys(raw || {}).forEach(k => { if (raw[k]) rows.push({ id: k, ...raw[k] }); });
+    rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    if (!rows.length) {
       message.textContent = "Belum ada booking.";
       return;
     }
-    const rows = [];
-    snap.forEach(child => rows.push({id:child.key,...child.val()}));
-    rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     message.textContent = `${rows.length} booking ditemukan.`;
     list.innerHTML = rows.map(b => `
       <article class="booking-card admin-booking">
@@ -92,14 +105,14 @@ async function loadTestimonials() {
   testiMessage.textContent = "Memuat testimoni...";
   testiList.innerHTML = "";
   try {
-    const snap = await get(ref(db, "testimonials"));
-    if (!snap.exists()) {
+    const raw = await restRead("testimonials");
+    const rows = [];
+    Object.keys(raw || {}).forEach(k => { if (raw[k]) rows.push({ id: k, ...raw[k] }); });
+    rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!rows.length) {
       testiMessage.textContent = "Belum ada testimoni.";
       return;
     }
-    const rows = [];
-    snap.forEach(child => rows.push({ id: child.key, ...child.val() }));
-    rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     testiMessage.textContent = `${rows.length} testimoni ditemukan.`;
     testiList.innerHTML = rows.map(t => {
       const rating = Math.max(1, Math.min(5, Number(t.rating) || 5));

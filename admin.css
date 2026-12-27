@@ -5,3 +5,10 @@
 .admin-booking textarea{width:100%;border:1px solid var(--border);background:#fafbfe;border-radius:9px;padding:12px 14px;font-size:13px;color:var(--text);font:inherit;resize:vertical;box-sizing:border-box}
 .admin-reply-preview{background:#fff8e6;border:1px solid #f0dfae;border-left:3px solid #f2b705;border-radius:9px;padding:10px 12px;font-size:12px;color:#5c4a10;margin:0 0 4px;line-height:1.55}
 .admin-reply-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* Tombol outline agar teks selalu terbaca: latar navy + teks putih.
+   Dipakai tombol "Kembali ke Website" di header, semua tombol "Muat ulang",
+   dan "Hapus Balasan". Sebelumnya hanya teks putih tanpa latar sehingga
+   tidak terbaca di header/latar putih. */
+.btn-outline{background:var(--navy);color:#fff;border:1px solid var(--navy)}
+.btn-outline:hover{background:var(--navy-light)}
