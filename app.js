@@ -133,6 +133,33 @@ testimonialToggle?.addEventListener("click", () => {
   $("testimonialToggleIcon").className = isOpening ? "bi bi-chevron-up" : "bi bi-chevron-down";
 });
 
+// Bintang penilaian interaktif (pengganti dropdown bintang hitam).
+const starRating = $("starRating");
+const ratingInput = $("testimonialRating");
+function setRatingValue(value) {
+  if (ratingInput) ratingInput.value = String(value);
+  starRating?.querySelectorAll(".star-btn").forEach(btn => {
+    const active = Number(btn.dataset.value) <= value;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+starRating?.querySelectorAll(".star-btn").forEach(btn => {
+  btn.addEventListener("click", () => setRatingValue(Number(btn.dataset.value)));
+});
+
+// Avatar inisial dengan warna tetap untuk nama yang sama.
+const AVATAR_COLORS = ["#f2b705","#0ea5e9","#10b981","#f97316","#8b5cf6","#ec4899","#14b8a6","#ef4444"];
+function avatarColor(name) {
+  let h = 0;
+  for (const ch of String(name || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+function avatarInitial(name) {
+  const s = String(name || "").trim();
+  return s ? s[0].toUpperCase() : "?";
+}
+
 function renderTestimonials(items) {
   if (!testimonialList) return;
   if (!items.length) {
@@ -143,21 +170,35 @@ function renderTestimonials(items) {
     const rating = Math.max(1, Math.min(5, Number(item.rating) || 5));
     const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
     const date = item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", {day:"numeric",month:"short",year:"numeric"}) : "";
+    const reply = (item.reply && String(item.reply.message || "").trim()) ? item.reply : null;
+    const replyDate = reply && reply.repliedAt ? new Date(reply.repliedAt).toLocaleDateString("id-ID", {day:"numeric",month:"short",year:"numeric"}) : "";
     return `<article class="testimonial-card">
       <div class="testimonial-stars" aria-label="Penilaian ${rating} dari 5">${stars}</div>
       <p class="testimonial-quote">“${escapeHTML(item.message)}”</p>
-      <div class="testimonial-author"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(date)}</small></div>
+      ${reply ? `
+      <div class="testimonial-reply">
+        <div class="testimonial-reply-head"><i class="bi bi-shop"></i> Balasan CampCell Service HP</div>
+        <p>${escapeHTML(reply.message)}</p>
+        ${replyDate ? `<small>${escapeHTML(replyDate)}</small>` : ""}
+      </div>` : ""}
+      <div class="testimonial-author">
+        <div class="testimonial-avatar" style="background-color:${avatarColor(item.name)}" aria-hidden="true">${escapeHTML(avatarInitial(item.name))}</div>
+        <div class="testimonial-author-info"><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(date)}</small></div>
+      </div>
     </article>`;
   }).join("");
 }
 
 if (testimonialList) {
   authReady.then(() => {
-    const recentTestimonials = query(ref(db, "testimonials"), orderByChild("createdAt"), limitToLast(20));
-    onValue(recentTestimonials, snapshot => {
+    // Sengaja TIDAK memakai orderByChild/limitToLast: listen terfilter di
+    // server terbukti hanya mengembalikan sebagian data pada database ini.
+    // Baca seluruh node lalu urutkan & batasi di browser (data kecil, aman).
+    onValue(ref(db, "testimonials"), snapshot => {
       const items = [];
-      snapshot.forEach(child => items.push(child.val()));
-      renderTestimonials(items.reverse());
+      snapshot.forEach(child => items.push({ id: child.key, ...child.val() }));
+      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderTestimonials(items.slice(0, 20));
     }, error => {
       console.error("Gagal memuat testimoni:", error);
       testimonialList.innerHTML = '<div class="testimonial-empty">Testimoni belum dapat dimuat. Silakan coba lagi nanti.</div>';
@@ -186,7 +227,7 @@ testimonialForm?.addEventListener("submit", async event => {
     const itemRef = push(ref(db, "testimonials"));
     await set(itemRef, { name, rating, message, createdAt: Date.now(), ownerUid: credential.user.uid });
     testimonialForm.reset();
-    $("testimonialRating").value = "5";
+    setRatingValue(5);
     testimonialFormMessage.className = "message success";
     testimonialFormMessage.textContent = "Terima kasih! Testimoni Anda berhasil dikirim.";
     showToast("Testimoni berhasil dikirim.");

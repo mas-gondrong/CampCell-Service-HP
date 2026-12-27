@@ -10,6 +10,7 @@ const STATUS = ["Menunggu Konfirmasi","Pengecekan","Menunggu Persetujuan","Dalam
 const $ = id => document.getElementById(id);
 const loginPanel = $("loginPanel"), dashboard = $("dashboard");
 const list = $("bookingList"), message = $("adminMessage");
+const testiList = $("testiList"), testiMessage = $("testiMessage");
 const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 
 $("loginForm").addEventListener("submit", async e => {
@@ -29,10 +30,11 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   loginPanel.hidden = true; dashboard.hidden = false;
-  await loadBookings();
+  await Promise.all([loadBookings(), loadTestimonials()]);
 });
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 $("refreshBtn").addEventListener("click", loadBookings);
+$("refreshTestiBtn").addEventListener("click", loadTestimonials);
 
 async function loadBookings() {
   message.textContent = "Memuat data booking...";
@@ -79,6 +81,81 @@ async function saveStatus(button) {
   } catch (err) {
     console.error(err);
     message.textContent = "Gagal menyimpan status. Pastikan akun ini adalah UID admin yang diizinkan Rules.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// ===== Testimoni pelanggan: daftar + balasan admin (tampil di beranda) =====
+async function loadTestimonials() {
+  if (!testiList) return;
+  testiMessage.textContent = "Memuat testimoni...";
+  testiList.innerHTML = "";
+  try {
+    const snap = await get(ref(db, "testimonials"));
+    if (!snap.exists()) {
+      testiMessage.textContent = "Belum ada testimoni.";
+      return;
+    }
+    const rows = [];
+    snap.forEach(child => rows.push({ id: child.key, ...child.val() }));
+    rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    testiMessage.textContent = `${rows.length} testimoni ditemukan.`;
+    testiList.innerHTML = rows.map(t => {
+      const rating = Math.max(1, Math.min(5, Number(t.rating) || 5));
+      const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+      const date = t.createdAt ? new Date(t.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+      const reply = (t.reply && String(t.reply.message || "").trim()) ? t.reply : null;
+      return `
+      <article class="booking-card admin-booking admin-testi">
+        <div class="admin-booking-head"><strong>${esc(t.name)}</strong><small>${esc(date)}</small></div>
+        <div class="admin-testi-stars" aria-label="Penilaian ${rating} dari 5">${stars}</div>
+        <p class="admin-testi-text">${esc(t.message)}</p>
+        ${reply ? `<div class="admin-reply-preview"><b>Balasan saat ini (${reply.repliedAt ? esc(new Date(reply.repliedAt).toLocaleDateString("id-ID")) : "-"}):</b><br>${esc(reply.message)}</div>` : ""}
+        <label for="reply-${esc(t.id)}">Balasan admin (langsung tampil di beranda)</label>
+        <textarea id="reply-${esc(t.id)}" rows="3" maxlength="500" placeholder="Tulis balasan Anda untuk testimoni ini...">${reply ? esc(reply.message) : ""}</textarea>
+        <div class="admin-reply-actions">
+          <button class="btn btn-primary" data-reply-id="${esc(t.id)}">Kirim Balasan</button>
+          <button class="btn btn-outline" data-del-id="${esc(t.id)}"${reply ? "" : " hidden"}>Hapus Balasan</button>
+        </div>
+      </article>`;
+    }).join("");
+    testiList.querySelectorAll("button[data-reply-id]").forEach(btn => btn.addEventListener("click", () => saveReply(btn)));
+    testiList.querySelectorAll("button[data-del-id]").forEach(btn => btn.addEventListener("click", () => deleteReply(btn)));
+  } catch (err) {
+    console.error(err);
+    testiMessage.textContent = "Gagal memuat testimoni. Periksa Rules Realtime Database.";
+  }
+}
+async function saveReply(button) {
+  const id = button.dataset.replyId;
+  const text = String($(`reply-${id}`).value || "").trim().slice(0, 500);
+  if (!text) {
+    testiMessage.textContent = "Balasan masih kosong.";
+    return;
+  }
+  button.disabled = true;
+  try {
+    await update(ref(db, `testimonials/${id}`), { reply: { message: text, repliedAt: Date.now() } });
+    testiMessage.textContent = "Balasan berhasil dikirim dan langsung tampil di beranda.";
+    await loadTestimonials();
+  } catch (err) {
+    console.error(err);
+    testiMessage.textContent = "Gagal menyimpan balasan. Periksa Rules Realtime Database.";
+  } finally {
+    button.disabled = false;
+  }
+}
+async function deleteReply(button) {
+  const id = button.dataset.delId;
+  button.disabled = true;
+  try {
+    await update(ref(db, `testimonials/${id}`), { reply: null });
+    testiMessage.textContent = "Balasan dihapus.";
+    await loadTestimonials();
+  } catch (err) {
+    console.error(err);
+    testiMessage.textContent = "Gagal menghapus balasan.";
   } finally {
     button.disabled = false;
   }

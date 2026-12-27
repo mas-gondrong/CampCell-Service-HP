@@ -85,15 +85,23 @@
           <label>Nama
             <input type="text" name="name" id="testimonialName" maxlength="50" required placeholder="Nama Anda">
           </label>
-          <label>Penilaian
-            <select name="rating" id="testimonialRating" required>
-              <option value="5">★★★★★ — Sangat Puas</option>
-              <option value="4">★★★★☆ — Puas</option>
-              <option value="3">★★★☆☆ — Cukup</option>
-              <option value="2">★★☆☆☆ — Kurang Puas</option>
-              <option value="1">★☆☆☆☆ — Tidak Puas</option>
+          <div class="testimonial-rating-field">
+            <span class="testimonial-rating-label">Penilaian <small>(klik bintang)</small></span>
+            <div class="star-rating" id="starRating" role="group" aria-label="Pilih penilaian 1 sampai 5 bintang">
+              <button type="button" class="star-btn" data-value="1" aria-label="Beri nilai 1 bintang" aria-pressed="true"><i class="bi bi-star-fill"></i></button>
+              <button type="button" class="star-btn" data-value="2" aria-label="Beri nilai 2 bintang" aria-pressed="true"><i class="bi bi-star-fill"></i></button>
+              <button type="button" class="star-btn" data-value="3" aria-label="Beri nilai 3 bintang" aria-pressed="true"><i class="bi bi-star-fill"></i></button>
+              <button type="button" class="star-btn" data-value="4" aria-label="Beri nilai 4 bintang" aria-pressed="true"><i class="bi bi-star-fill"></i></button>
+              <button type="button" class="star-btn" data-value="5" aria-label="Beri nilai 5 bintang" aria-pressed="true"><i class="bi bi-star-fill"></i></button>
+            </div>
+            <select name="rating" id="testimonialRating" hidden tabindex="-1" aria-hidden="true">
+              <option value="1">1 bintang</option>
+              <option value="2">2 bintang</option>
+              <option value="3">3 bintang</option>
+              <option value="4">4 bintang</option>
+              <option value="5" selected>5 bintang</option>
             </select>
-          </label>
+          </div>
         </div>
         <label class="testimonial-message-label">Testimoni
           <textarea name="message" id="testimonialMessage" rows="3" maxlength="500" required placeholder="Ceritakan pengalaman Anda menggunakan layanan CampCell..."></textarea>
