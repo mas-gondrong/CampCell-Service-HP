@@ -131,6 +131,7 @@ testimonialToggle?.addEventListener("click", () => {
   testimonialToggle.setAttribute("aria-expanded", String(isOpening));
   $("testimonialToggleText").textContent = isOpening ? "Sembunyikan Testimoni" : "Lihat Testimoni";
   $("testimonialToggleIcon").className = isOpening ? "bi bi-chevron-up" : "bi bi-chevron-down";
+  if (isOpening) refreshTestimonials?.();
 });
 
 // Bintang penilaian interaktif (pengganti dropdown bintang hitam).
@@ -189,19 +190,36 @@ function renderTestimonials(items) {
   }).join("");
 }
 
+// Daftar testimoni dimuat dengan get() + penyegaran otomatis.
+// CATATAN PENTING: listener realtime (onValue) pada database ini terbukti
+// tidak stabil bila didaftarkan sejak awal sesi — server hanya mengirim satu
+// anak (yang tertua) dan tidak pernah memperbarui, sedangkan get() selalu
+// mengembalikan data lengkap. Karena itu onValue sengaja tidak dipakai.
+let refreshTestimonials = null;
+
 if (testimonialList) {
   authReady.then(() => {
-    // Sengaja TIDAK memakai orderByChild/limitToLast: listen terfilter di
-    // server terbukti hanya mengembalikan sebagian data pada database ini.
-    // Baca seluruh node lalu urutkan & batasi di browser (data kecil, aman).
-    onValue(ref(db, "testimonials"), snapshot => {
-      const items = [];
-      snapshot.forEach(child => items.push({ id: child.key, ...child.val() }));
-      items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      renderTestimonials(items.slice(0, 20));
-    }, error => {
-      console.error("Gagal memuat testimoni:", error);
-      testimonialList.innerHTML = '<div class="testimonial-empty">Testimoni belum dapat dimuat. Silakan coba lagi nanti.</div>';
+    const loadTestimonials = async () => {
+      try {
+        const snap = await get(ref(db, "testimonials"));
+        const items = [];
+        snap.forEach(child => items.push({ id: child.key, ...child.val() }));
+        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderTestimonials(items.slice(0, 20));
+      } catch (error) {
+        console.error("Gagal memuat testimoni:", error);
+        // Bila sesaat gagal, jangan menimpa daftar yang sudah tampil.
+        if (!testimonialList.querySelector(".testimonial-card")) {
+          testimonialList.innerHTML = '<div class="testimonial-empty">Testimoni belum dapat dimuat. Silakan coba lagi nanti.</div>';
+        }
+      }
+    };
+    refreshTestimonials = loadTestimonials;
+    loadTestimonials();
+    // Segarkan berkala dan saat tab kembali aktif.
+    setInterval(loadTestimonials, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadTestimonials();
     });
   }).catch(error => {
     console.error("Autentikasi testimoni gagal:", error);
@@ -231,6 +249,7 @@ testimonialForm?.addEventListener("submit", async event => {
     testimonialFormMessage.className = "message success";
     testimonialFormMessage.textContent = "Terima kasih! Testimoni Anda berhasil dikirim.";
     showToast("Testimoni berhasil dikirim.");
+    refreshTestimonials?.();
   } catch (error) {
     console.error(error);
     testimonialFormMessage.className = "message error";
