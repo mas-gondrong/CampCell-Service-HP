@@ -46,7 +46,8 @@ function showView(name) {
   } else {
     loginPanel.hidden = false; dashboard.hidden = true;
     const label = { booking: "booking", testi: "testimoni", galery: "galeri" }[name] || "data";
-    $("loginMessage").textContent = `Login admin untuk mengelola ${label}.`;
+    const hint = rememberedAdminEmail();
+    $("loginMessage").textContent = `Login admin untuk mengelola ${label}.${hint ? ` Email terakhir sudah diisi otomatis (${hint}) — masukkan password saja.` : ""}`;
   }
 }
 document.querySelectorAll(".admin-bnav [data-view]").forEach(b =>
@@ -57,11 +58,28 @@ $("loginForm").addEventListener("submit", async e => {
   $("loginMessage").textContent = "Memeriksa akun...";
   try {
     await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    rememberAdminEmail($("email").value.trim());
     $("loginMessage").textContent = "";
   } catch (err) {
     $("loginMessage").textContent = "Login gagal. Periksa email/password dan pastikan akun admin sudah dibuat.";
   }
 });
+// ===== Ingat email admin (localStorage + cookie, tahan pembersihan data) =====
+// Sesi login Firebase sendiri tersimpan permanen (browserLocalPersistence)
+// sehingga admin tetap login walau berpindah ke beranda dan kembali. Email
+// dicatat ganda untuk mengisi otomatis bila data sesi dibersihkan browser.
+function rememberedAdminEmail() {
+  const cookie = document.cookie.split("; ").find(row => row.startsWith("campcellAdminEmail="));
+  if (cookie) return decodeURIComponent(cookie.split("=").slice(1).join("="));
+  try { return localStorage.getItem("campcellAdminEmail") || ""; } catch (err) { return ""; }
+}
+function rememberAdminEmail(email) {
+  if (!email) return;
+  try { localStorage.setItem("campcellAdminEmail", email); } catch (err) { /* mode privat */ }
+  document.cookie = `campcellAdminEmail=${encodeURIComponent(email)}; max-age=31536000; path=/; SameSite=Lax`;
+}
+const savedAdminEmail = rememberedAdminEmail();
+if (savedAdminEmail && !$("email").value) $("email").value = savedAdminEmail;
 onAuthStateChanged(auth, user => {
   currentUser = user;
   // Rules database tetap menjadi otoritas. User anonim dianggap belum login.

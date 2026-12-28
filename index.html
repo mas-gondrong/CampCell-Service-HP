@@ -8,7 +8,7 @@
   <title>CampCell Service HP | Beranda</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=26">
   <link rel="stylesheet" href="./hero-background.css">
   <link rel="stylesheet" href="./pages.css">
   <link rel="stylesheet" href="./home-enhancements.css?v=22">
@@ -50,6 +50,9 @@
   <div><strong>Profesional</strong><small>Pelayanan terbaik</small></div><div><strong>Terpercaya</strong><small>Proses transparan</small></div><div><strong>Berkualitas</strong><small>Hasil maksimal</small></div>
 </div></section>
 <section class="section" id="services"><div class="container">
+  <div class="share-app-wrap">
+    <button type="button" id="shareAppBtn" class="share-app-btn"><i class="bi bi-share-fill"></i> Bagikan Aplikasi</button>
+  </div>
   <div class="section-heading"><span class="eyebrow">OUR SERVICES</span><h2>Layanan Service Kami</h2><p>Berbagai solusi untuk masalah smartphone Anda.</p></div>
   <div class="service-grid">
     <article class="service-card"><div class="service-icon"><i class="bi bi-phone"></i></div><h3>Ganti LCD</h3><p>Solusi layar pecah, bergaris, blank, atau tidak responsif.</p></article>
@@ -148,7 +151,14 @@
   <p>© <span id="year"></span> CampCell Service HP. All Rights Reserved.</p>
   <a href="./admin.html">Admin</a>
 </div></footer>
+<div id="shareModal" class="share-modal" hidden>
+  <div class="share-sheet" role="dialog" aria-modal="true" aria-label="Bagikan aplikasi CampCell">
+    <div class="share-sheet-head"><strong>Bagikan CampCell Service HP</strong><button type="button" id="shareClose" class="share-close" aria-label="Tutup">✕</button></div>
+    <button type="button" id="shareWhatsapp" class="share-option wa"><span class="share-ico"><i class="bi bi-whatsapp"></i></span><span><strong>Bagikan via WhatsApp</strong><small>Kirim link situs ini ke kontak Anda</small></span></button>
+    <button type="button" id="shareOther" class="share-option other"><span class="share-ico"><i class="bi bi-share-fill"></i></span><span><strong>Bagikan via aplikasi lainnya</strong><small>Instagram, Telegram, Facebook, dll.</small></span></button>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js?v=23"></script>
+<script type="module" src="./app.js?v=24"></script>
 </body>
 </html>

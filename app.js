@@ -106,9 +106,14 @@ trackingForm?.addEventListener("submit", async (event) => {
         <p><strong>Perangkat:</strong> ${escapeHTML(item.device)}</p>
         <p><strong>Kerusakan:</strong> ${escapeHTML(item.problem)}</p>
         <p><strong>Status:</strong> <span class="tracking-status">${escapeHTML(item.status)}</span></p>
-        <div class="tracking-steps">
-          ${STATUS_LIST.map((s,i)=>`<div class="tracking-step ${i <= current ? "completed" : ""}"><span>${i+1}</span><small>${escapeHTML(s)}</small></div>`).join("")}
-        </div>
+        <ol class="tracking-steps">
+          ${STATUS_LIST.map((s, i) => {
+            const state = i < current ? "done" : i === current ? "now" : "next";
+            const mark = i < current ? '<i class="bi bi-check-lg"></i>' : String(i + 1);
+            const tag = i === current ? ' <em>● status saat ini</em>' : "";
+            return `<li class="tstep ${state}"><span class="tstep-dot">${mark}</span><span class="tstep-label">${escapeHTML(s)}${tag}</span></li>`;
+          }).join("")}
+        </ol>
         <small>Update: ${new Date(item.updatedAt || item.createdAt).toLocaleString("id-ID")}</small>
       </div>`;
   } catch (error) {
@@ -116,7 +121,103 @@ trackingForm?.addEventListener("submit", async (event) => {
   }
 });
 
+// Tombol bagikan aplikasi + popup pilihan (WhatsApp / aplikasi lainnya).
+const shareModal = $("shareModal");
+const SHARE_TEXT = "CampCell Service HP — solusi service HP profesional, terpercaya dan berkualitas 🔧📱 Yuk booking service di sini!";
+function openShare() {
+  if (!shareModal) return;
+  shareModal.hidden = false;
+  requestAnimationFrame(() => shareModal.classList.add("open"));
+}
+function closeShare() {
+  if (!shareModal || shareModal.hidden) return;
+  shareModal.classList.remove("open");
+  setTimeout(() => { shareModal.hidden = true; }, 180);
+}
+$("shareAppBtn")?.addEventListener("click", openShare);
+$("shareClose")?.addEventListener("click", closeShare);
+shareModal?.addEventListener("click", e => { if (e.target === shareModal) closeShare(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeShare(); });
+$("shareWhatsapp")?.addEventListener("click", () => {
+  window.open("https://wa.me/?text=" + encodeURIComponent(`${SHARE_TEXT} ${location.href}`), "_blank", "noopener");
+  closeShare();
+});
+// Salin teks ke papan klip dengan dua cara: Clipboard API lalu cara lama
+// (textarea + execCommand) untuk browser/keadaan yang memblokir API baru.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (err) { /* coba cara lama */ }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+  ta.remove();
+  return ok;
+}
+$("shareOther")?.addEventListener("click", async () => {
+  const data = { title: "CampCell Service HP", text: SHARE_TEXT, url: location.href };
+  try {
+    if (navigator.share) {
+      await navigator.share(data);
+      closeShare();
+      return;
+    }
+    const ok = await copyText(`${SHARE_TEXT} ${location.href}`);
+    showToast(ok ? "Link disalin. Tempel di aplikasi mana pun untuk membagikan." : "Gagal menyalin. Salin alamat situs dari bilah alamat browser Anda.");
+    closeShare();
+  } catch (err) {
+    // Pengguna membatalkan lembar bagikan bawaan — tutup tanpa pesan.
+    if (err && err.name !== "AbortError") closeShare();
+  }
+});
 
+// Tombol install aplikasi mengambang: posisinya tetap (fixed) di tengah
+// bawah layar sehingga tidak bergerak saat halaman digulir, dan hilang
+// permanen setelah aplikasi terinstal.
+const installFab = document.createElement("button");
+installFab.type = "button";
+installFab.className = "install-fab";
+installFab.hidden = true;
+installFab.setAttribute("aria-label", "Install aplikasi CampCell");
+installFab.innerHTML = '<i class="bi bi-download"></i> Install Aplikasi';
+document.body.appendChild(installFab);
+let deferredInstall = null;
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function hideInstallFab(permanent) {
+  installFab.hidden = true;
+  if (permanent) { try { localStorage.setItem("campcellAppInstalled", "1"); } catch (err) { /* mode privat */ } }
+}
+function maybeShowInstallFab() {
+  if (isStandalone()) return;
+  try { if (localStorage.getItem("campcellAppInstalled") === "1") return; } catch (err) { /* mode privat */ }
+  installFab.hidden = false;
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstall = e;
+  maybeShowInstallFab();
+});
+window.addEventListener("appinstalled", () => hideInstallFab(true));
+installFab.addEventListener("click", async () => {
+  if (deferredInstall) {
+    installFab.disabled = true;
+    deferredInstall.prompt();
+    try {
+      const choice = await deferredInstall.userChoice;
+      if (choice && choice.outcome === "accepted") hideInstallFab(true);
+    } catch (err) { console.error(err); }
+    deferredInstall = null;
+    installFab.disabled = false;
+    return;
+  }
+  if (isIOS()) showToast('Di iPhone: tekan tombol Bagikan (kotak dengan panah) lalu pilih "Add to Home Screen".');
+  else showToast('Instal otomatis belum didukung browser ini. Buka menu browser lalu pilih "Tambahkan ke layar utama".');
+});
+if (!isStandalone()) setTimeout(maybeShowInstallFab, 1800);
 
 // Testimoni pelanggan: disimpan dan ditampilkan melalui Firebase Realtime Database.
 const testimonialToggle = $("testimonialToggle");
