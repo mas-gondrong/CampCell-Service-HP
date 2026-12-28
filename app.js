@@ -182,7 +182,7 @@ installFab.type = "button";
 installFab.className = "install-fab";
 installFab.hidden = true;
 installFab.setAttribute("aria-label", "Install aplikasi CampCell");
-installFab.innerHTML = '<i class="bi bi-download"></i> Install Aplikasi';
+installFab.innerHTML = '<span class="install-title"><i class="bi bi-download"></i> Install</span><small>Aplikasi hanya bisa diinstal via browser Chrome</small>';
 document.body.appendChild(installFab);
 let deferredInstall = null;
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;

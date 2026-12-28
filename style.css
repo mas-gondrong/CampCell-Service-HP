@@ -30,12 +30,28 @@ button, input, textarea, select { font: inherit; }
 
 .container { width: min(1160px, 90%); margin: auto; }
 
+/* Header: animasi tiga warna bergerak + kilatan cahaya putih yang menyapu
+   ke kanan dan kiri (muncul-tenggelam). Lapisan cahaya dibuat sebagai layer
+   background sehingga tidak perlu overflow:hidden dan tidak menutupi
+   dropdown menu mobile. */
 .header {
-  background: var(--white);
+  background-color: #0b1428;
+  background-image:
+    linear-gradient(100deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.33) 50%, rgba(255,255,255,0) 56%),
+    linear-gradient(120deg, #0b1428 0%, #1b2c50 30%, #3268df 55%, #101b35 80%, #0b1428 100%);
+  background-repeat: no-repeat;
+  background-size: 220% 100%, 300% 300%;
+  background-position: -220% 0, 0% 50%;
+  animation: header-anim 12s ease-in-out infinite;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 15px rgba(0,0,0,.04);
+  color: #fff;
+  box-shadow: 0 2px 18px rgba(0,0,0,.28);
+}
+@keyframes header-anim {
+  0%, 100% { background-position: -220% 0, 0% 50%; }
+  50% { background-position: 320% 0, 100% 50%; }
 }
 
 .navbar {
@@ -51,7 +67,7 @@ button, input, textarea, select { font: inherit; }
   gap: 10px;
   font-size: 19px;
   font-weight: 800;
-  color: var(--navy);
+  color: #fff;
 }
 
 .brand small {
@@ -63,7 +79,7 @@ button, input, textarea, select { font: inherit; }
 }
 
 .brand-icon {
-  background: var(--navy);
+  background: rgba(255,255,255,.12);
   color: var(--gold);
   width: 43px;
   height: 43px;
@@ -71,6 +87,7 @@ button, input, textarea, select { font: inherit; }
   place-items: center;
   border-radius: 12px;
   font-size: 23px;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.30);
 }
 
 .navbar nav {
@@ -81,10 +98,12 @@ button, input, textarea, select { font: inherit; }
   font-weight: 600;
 }
 
-.navbar nav a:hover { color: var(--blue); }
+.navbar nav a { color: rgba(255,255,255,.92); }
+.navbar nav a:hover { color: var(--gold); }
 
 .nav-button {
-  background: var(--navy);
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.35);
   color: white !important;
   padding: 11px 18px;
   border-radius: 9px;
@@ -95,7 +114,7 @@ button, input, textarea, select { font: inherit; }
   border: 0;
   background: none;
   font-size: 28px;
-  color: var(--navy);
+  color: #fff;
 }
 
 .hero {
@@ -387,13 +406,23 @@ button, input, textarea, select { font: inherit; }
     top: 78px;
     left: 0;
     width: 100%;
-    background: white;
-    padding: 22px 5%;
+    /* Toggle nav: panel navy gelap serasi dengan header animasi,
+       bukan putih menyilaukan. */
+    background: linear-gradient(160deg, #0b1428 0%, #17244a 100%);
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding: 14px 5% 22px;
     flex-direction: column;
     align-items: stretch;
-    box-shadow: var(--shadow);
+    gap: 4px;
+    box-shadow: 0 20px 40px rgba(5,10,22,.5);
   }
 
+  .navbar nav a {
+    color: #eef2fb;
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+  .navbar nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
   .navbar nav.show { display: flex; }
   .menu-toggle { display: block; }
   .hero-grid, .booking-grid { grid-template-columns: 1fr; }
@@ -577,33 +606,40 @@ button, input, textarea, select { font: inherit; }
   .share-sheet { border-radius: 18px; }
 }
 
-/* ===== v26: tombol install aplikasi mengambang ===== */
+/* ===== v27: tombol install aplikasi mengambang, memanjang kiri-ke-kanan ===== */
 .install-fab {
   position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  left: 14px;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 390;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 14px 28px;
+  gap: 3px;
+  padding: 12px 18px 13px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 16px;
   background: linear-gradient(135deg, #3268df, #101b35);
   color: #fff;
-  font: inherit;
-  font-weight: 800;
-  font-size: 14px;
-  letter-spacing: .3px;
   cursor: pointer;
-  box-shadow: 0 14px 34px rgba(16,27,53,.38);
+  text-align: center;
+  box-shadow: 0 14px 34px rgba(16,27,53,.40);
   animation: install-float 2.6s ease-in-out infinite;
 }
+.install-fab .install-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+.install-fab .install-title i { font-size: 19px; }
+.install-fab small { font-size: 11px; color: rgba(255,255,255,.85); line-height: 1.35; }
 .install-fab[hidden] { display: none; }
-.install-fab i { font-size: 17px; }
-.install-fab:active { transform: translateX(-50%) scale(.97); }
+.install-fab:active { transform: scale(.985); }
 @keyframes install-float {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(-6px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
