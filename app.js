@@ -206,18 +206,41 @@ document.body.appendChild(installFab);
 let deferredInstall = null;
 const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+// Penanda "aplikasi sudah diinstal" disimpan sebagai WAKTU (bukan angka "1"
+// yang berlaku selamanya) dan otomatis kedaluwarsa setelah 14 hari.
+// PENTING: saat aplikasi di-uninstall dari HP, Chrome TIDAK menghapus data
+// situs (localStorage), jadi penanda permanen versi lama membuat tombol
+// tidak pernah muncul lagi hanya di Chrome (browser lain tidak punya
+// penanda karena tidak pernah menginstal). Penanda lama berisi "1" otomatis
+// dianggap tidak sah, dan penanda juga dihapus saat Chrome membuktikan
+// aplikasi TIDAK terinstal (beforeinstallprompt hanya dikirim bila belum
+// terinstal), sehingga tombol selalu kembali muncul setelah uninstall.
+const INSTALL_FLAG = "campcellAppInstalled";
+const INSTALL_FLAG_TTL = 14 * 24 * 60 * 60 * 1000; // 14 hari
+function markInstalled() {
+  try { localStorage.setItem(INSTALL_FLAG, String(Date.now())); } catch (err) { /* mode privat */ }
+}
+function isFlaggedInstalled() {
+  try {
+    const saved = Number(localStorage.getItem(INSTALL_FLAG) || 0);
+    if (saved && Date.now() - saved < INSTALL_FLAG_TTL) return true; // penanda masih valid
+    localStorage.removeItem(INSTALL_FLAG); // penanda lama ("1") atau sudah kedaluwarsa
+  } catch (err) { /* mode privat */ }
+  return false;
+}
 function hideInstallFab(permanent) {
   installFab.hidden = true;
-  if (permanent) { try { localStorage.setItem("campcellAppInstalled", "1"); } catch (err) { /* mode privat */ } }
+  if (permanent) markInstalled();
 }
 function maybeShowInstallFab() {
   if (isStandalone()) return;
-  try { if (localStorage.getItem("campcellAppInstalled") === "1") return; } catch (err) { /* mode privat */ }
+  if (isFlaggedInstalled()) return;
   installFab.hidden = false;
 }
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
   deferredInstall = e;
+  try { localStorage.removeItem(INSTALL_FLAG); } catch (err) { /* mode privat */ }
   maybeShowInstallFab();
 });
 window.addEventListener("appinstalled", () => hideInstallFab(true));
@@ -234,7 +257,7 @@ installFab.addEventListener("click", async () => {
     return;
   }
   if (isIOS()) showToast('Di iPhone: tekan tombol Bagikan (kotak dengan panah) lalu pilih "Add to Home Screen".');
-  else showToast('Instal otomatis belum didukung browser ini. Buka menu browser lalu pilih "Tambahkan ke layar utama".');
+  else showToast('Jika aplikasi sudah terinstal, buka dari layar utama. Jika belum: buka menu browser (titik tiga) lalu pilih "Install app" / "Tambahkan ke layar utama".');
 });
 if (!isStandalone()) setTimeout(maybeShowInstallFab, 1800);
 
