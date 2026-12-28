@@ -109,6 +109,13 @@ button, input, textarea, select { font: inherit; }
   border-radius: 9px;
 }
 
+/* Tombol Admin di dalam navigasi: di menu toggle mobile ia menjadi tombol
+   penuh di bawah "Hubungi Kami". */
+.navbar nav a.nav-button { text-align: center; }
+@media(max-width:900px) {
+  .navbar nav a.nav-button { margin-top: 10px; }
+}
+
 .menu-toggle {
   display: none;
   border: 0;
@@ -599,6 +606,7 @@ button, input, textarea, select { font: inherit; }
   color: #16a34a;
 }
 .share-option.other .share-ico { background: #eef2fb; color: #5c6b89; }
+.share-option.copy .share-ico { background: #e8f0ff; color: #2864c5; }
 .share-option strong { display: block; color: var(--navy); font-size: 13.5px; }
 .share-option small { color: var(--muted); font-size: 11.5px; }
 @media(min-width:560px) {

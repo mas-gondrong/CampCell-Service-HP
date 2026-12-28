@@ -1,5 +1,5 @@
-const CACHE_NAME = "campcell-v28";
-const APP_FILES = ["./","./index.html","./booking.html","./gallery.html","./contact.html","./style.css","./style.css?v=26","./hero-background.css","./pages.css","./home-enhancements.css","./home-enhancements.css?v=22","./admin.css","./admin.css?v=25","./app.js","./app.js?v=24","./gallery.js","./gallery.js?v=25","./admin.js","./admin.js?v=26","./firebase-config.js","./manifest.json","./icon.svg","./service.png","./banner.jpg","./admin.html"];
+const CACHE_NAME = "campcell-v29";
+const APP_FILES = ["./","./index.html","./booking.html","./gallery.html","./contact.html","./style.css","./style.css?v=28","./hero-background.css","./pages.css","./pages.css?v=2","./home-enhancements.css","./home-enhancements.css?v=22","./admin.css","./admin.css?v=25","./app.js","./app.js?v=26","./gallery.js","./gallery.js?v=25","./admin.js","./admin.js?v=25","./firebase-config.js","./manifest.json","./icon.svg","./service.png","./banner.jpg","./og-image.jpg","./admin.html"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(APP_FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch", event => {

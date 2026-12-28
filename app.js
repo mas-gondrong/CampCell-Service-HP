@@ -121,9 +121,22 @@ trackingForm?.addEventListener("submit", async (event) => {
   }
 });
 
-// Tombol bagikan aplikasi + popup pilihan (WhatsApp / aplikasi lainnya).
+// Tombol bagikan aplikasi + popup pilihan (WhatsApp / Salin Link / aplikasi lainnya).
 const shareModal = $("shareModal");
 const SHARE_TEXT = "CampCell Service HP — solusi service HP profesional, terpercaya dan berkualitas 🔧📱 Yuk booking service di sini!";
+// URL situs yang rapi untuk dibagikan: "index.html" di ujung alamat SELALU
+// dibuang, jadi link yang dibagikan/dihasilkan selalu bentuk .../CampCell-Service-HP/
+function siteShareUrl() {
+  try {
+    const u = new URL(location.href);
+    u.pathname = u.pathname.replace(/index\.html$/i, "");
+    u.search = "";
+    u.hash = "";
+    return u.toString();
+  } catch (err) {
+    return location.href.replace(/index\.html$/i, "");
+  }
+}
 function openShare() {
   if (!shareModal) return;
   shareModal.hidden = false;
@@ -139,8 +152,14 @@ $("shareClose")?.addEventListener("click", closeShare);
 shareModal?.addEventListener("click", e => { if (e.target === shareModal) closeShare(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeShare(); });
 $("shareWhatsapp")?.addEventListener("click", () => {
-  window.open("https://wa.me/?text=" + encodeURIComponent(`${SHARE_TEXT} ${location.href}`), "_blank", "noopener");
+  window.open("https://wa.me/?text=" + encodeURIComponent(`${SHARE_TEXT} ${siteShareUrl()}`), "_blank", "noopener");
   closeShare();
+});
+// Salin Link: menyalin alamat situs tanpa "index.html" di ujungnya.
+$("shareCopy")?.addEventListener("click", async () => {
+  const ok = await copyText(siteShareUrl());
+  showToast(ok ? "Link berhasil disalin (tanpa index.html)." : "Gagal menyalin link. Coba lagi, atau salin dari bilah alamat browser.");
+  if (ok) closeShare();
 });
 // Salin teks ke papan klip dengan dua cara: Clipboard API lalu cara lama
 // (textarea + execCommand) untuk browser/keadaan yang memblokir API baru.
@@ -158,14 +177,14 @@ async function copyText(text) {
   return ok;
 }
 $("shareOther")?.addEventListener("click", async () => {
-  const data = { title: "CampCell Service HP", text: SHARE_TEXT, url: location.href };
+  const data = { title: "CampCell Service HP", text: SHARE_TEXT, url: siteShareUrl() };
   try {
     if (navigator.share) {
       await navigator.share(data);
       closeShare();
       return;
     }
-    const ok = await copyText(`${SHARE_TEXT} ${location.href}`);
+    const ok = await copyText(`${SHARE_TEXT} ${siteShareUrl()}`);
     showToast(ok ? "Link disalin. Tempel di aplikasi mana pun untuk membagikan." : "Gagal menyalin. Salin alamat situs dari bilah alamat browser Anda.");
     closeShare();
   } catch (err) {

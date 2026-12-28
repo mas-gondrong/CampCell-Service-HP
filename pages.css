@@ -51,7 +51,9 @@ nav#navMenu a.active { color: #d8a62e; }
 }
 
 
-/* Defensive logo sizing across all dedicated pages. The logo belongs only in the header. */
+/* Kotak logo header tetap 42px; gambar logo (icon.svg papan nama toko)
+   kini MEMENUHI seluruh kotak seperti ikon aplikasi, tidak lagi menyusut
+   jadi 28px di tengah kotak kosong. */
 .header .brand-icon {
   width: 42px !important;
   height: 42px !important;
@@ -64,18 +66,19 @@ nav#navMenu a.active { color: #d8a62e; }
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  border-radius: 12px;
   box-sizing: border-box;
 }
 .header .brand-logo {
   display: block;
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px;
-  min-height: 28px;
-  max-width: 28px;
-  max-height: 28px;
-  flex: 0 0 28px;
-  object-fit: contain;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100%;
+  min-height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  flex: 1 1 auto;
+  object-fit: cover;
 }
 .footer-brand .brand-icon,
 .footer-brand .brand-logo { display: none !important; }
