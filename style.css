@@ -651,3 +651,41 @@ button, input, textarea, select { font: inherit; }
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
 }
+
+/* Container animasi kecil di pojok bawah */
+  #masGondrongAnimation {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 100px;  /* ukuran kecil */
+    height: 100px;
+    pointer-events: none; /* agar tidak menghalangi klik */
+    background: transparent;
+    z-index: 9999;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+
+  #fireCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #masGondrongAnimation img.photo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 80px;  /* foto lebih kecil */
+    height: 80px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    object-fit: cover;
+    box-shadow: 0 0 10px 3px rgba(255, 140, 0, 0.8);
+    z-index: 2;
+    pointer-events: auto; /* jika ingin foto bisa diinteraksi */
+  }
